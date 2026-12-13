@@ -33,7 +33,9 @@ public class PayOpsDbContext(DbContextOptions<PayOpsDbContext> options) : DbCont
     public DbSet<PublicHoliday> PublicHolidays => Set<PublicHoliday>();
     public DbSet<BillingRate> BillingRates => Set<BillingRate>();
     public DbSet<BatchContact> BatchContacts => Set<BatchContact>();
+    public DbSet<ClientContact> ClientContacts => Set<ClientContact>();
     public DbSet<NotificationMessage> NotificationMessages => Set<NotificationMessage>();
+    public DbSet<NotificationDeliveryAttempt> NotificationDeliveryAttempts => Set<NotificationDeliveryAttempt>();
     public DbSet<JobLease> JobLeases => Set<JobLease>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

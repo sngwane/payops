@@ -732,6 +732,63 @@ namespace PayOps.Database.Migrations
                     b.ToTable("ClientBankAccount", (string)null);
                 });
 
+            modelBuilder.Entity("PayOps.Database.Entities.ClientContact", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CellNumber")
+                        .HasMaxLength(20)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte>("Purpose")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SecondaryClientId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SecondaryClientId", "Purpose", "IsActive");
+
+                    b.ToTable("ClientContact", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClientContact_Channel", "[Email] IS NOT NULL OR [CellNumber] IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("PayOps.Database.Entities.JobLease", b =>
                 {
                     b.Property<string>("JobName")
@@ -761,6 +818,55 @@ namespace PayOps.Database.Migrations
                     b.HasKey("JobName");
 
                     b.ToTable("JobLease", (string)null);
+                });
+
+            modelBuilder.Entity("PayOps.Database.Entities.NotificationDeliveryAttempt", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("AttemptedDate")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<long>("NotificationMessageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(255)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("Succeeded")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NotificationMessageId", "AttemptedDate");
+
+                    b.ToTable("NotificationDeliveryAttempt", (string)null);
                 });
 
             modelBuilder.Entity("PayOps.Database.Entities.NotificationMessage", b =>
@@ -802,6 +908,12 @@ namespace PayOps.Database.Migrations
 
                     b.Property<int?>("PaymentSummaryId")
                         .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<int?>("SecondaryClientId")
                         .HasColumnType("int");
@@ -1974,6 +2086,28 @@ namespace PayOps.Database.Migrations
                     b.Navigation("PrimaryClient");
                 });
 
+            modelBuilder.Entity("PayOps.Database.Entities.ClientContact", b =>
+                {
+                    b.HasOne("PayOps.Database.Entities.SecondaryClient", "SecondaryClient")
+                        .WithMany()
+                        .HasForeignKey("SecondaryClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SecondaryClient");
+                });
+
+            modelBuilder.Entity("PayOps.Database.Entities.NotificationDeliveryAttempt", b =>
+                {
+                    b.HasOne("PayOps.Database.Entities.NotificationMessage", "NotificationMessage")
+                        .WithMany("DeliveryAttempts")
+                        .HasForeignKey("NotificationMessageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("NotificationMessage");
+                });
+
             modelBuilder.Entity("PayOps.Database.Entities.NotificationMessage", b =>
                 {
                     b.HasOne("PayOps.Database.Entities.PaymentSummary", "PaymentSummary")
@@ -2252,6 +2386,11 @@ namespace PayOps.Database.Migrations
             modelBuilder.Entity("PayOps.Database.Entities.AppUser", b =>
                 {
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("PayOps.Database.Entities.NotificationMessage", b =>
+                {
+                    b.Navigation("DeliveryAttempts");
                 });
 
             modelBuilder.Entity("PayOps.Database.Entities.PaymentBatch", b =>

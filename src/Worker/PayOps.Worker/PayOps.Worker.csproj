@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Services\BankFile\PayOps.BankFile.Data\PayOps.BankFile.Data.csproj" />
+    <ProjectReference Include="..\..\Services\Notifications\PayOps.Notifications.Data\PayOps.Notifications.Data.csproj" />
   </ItemGroup>
 
 </Project>

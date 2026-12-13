@@ -60,6 +60,24 @@ public class BatchContactConfiguration : IEntityTypeConfiguration<BatchContact>
     }
 }
 
+public class ClientContactConfiguration : IEntityTypeConfiguration<ClientContact>
+{
+    public void Configure(EntityTypeBuilder<ClientContact> builder)
+    {
+        builder.ToTable(nameof(ClientContact), t => t.HasCheckConstraint(
+            "CK_ClientContact_Channel", "[Email] IS NOT NULL OR [CellNumber] IS NOT NULL"));
+        builder.Property(e => e.Purpose).HasConversion<byte>();
+        builder.Property(e => e.Name).HasMaxLength(100);
+        builder.Property(e => e.Email).HasMaxLength(100);
+        builder.Property(e => e.CellNumber).HasMaxLength(20);
+        builder.Property(e => e.IsActive).HasDefaultValue(true);
+        builder.Property(e => e.CreatedDate).HasDefaultValueSql("SYSUTCDATETIME()");
+        builder.Property(e => e.RowVersion).IsRowVersion();
+        builder.HasIndex(e => new { e.SecondaryClientId, e.Purpose, e.IsActive });
+        builder.HasOne(e => e.SecondaryClient).WithMany().HasForeignKey(e => e.SecondaryClientId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 public class NotificationMessageConfiguration : IEntityTypeConfiguration<NotificationMessage>
 {
     public void Configure(EntityTypeBuilder<NotificationMessage> builder)
@@ -70,10 +88,26 @@ public class NotificationMessageConfiguration : IEntityTypeConfiguration<Notific
         builder.Property(e => e.DeduplicationKey).HasMaxLength(200);
         builder.Property(e => e.LastError).HasMaxLength(1000);
         builder.Property(e => e.CreatedDate).HasDefaultValueSql("SYSUTCDATETIME()");
+        builder.Property(e => e.RowVersion).IsRowVersion();
         builder.HasIndex(e => e.DeduplicationKey).IsUnique();
         builder.HasIndex(e => new { e.Status, e.NextAttemptDate });
         builder.HasOne(e => e.SecondaryClient).WithMany().HasForeignKey(e => e.SecondaryClientId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.PaymentSummary).WithMany().HasForeignKey(e => e.PaymentSummaryId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class NotificationDeliveryAttemptConfiguration : IEntityTypeConfiguration<NotificationDeliveryAttempt>
+{
+    public void Configure(EntityTypeBuilder<NotificationDeliveryAttempt> builder)
+    {
+        builder.ToTable(nameof(NotificationDeliveryAttempt));
+        builder.Property(e => e.Channel).HasMaxLength(10);
+        builder.Property(e => e.Recipient).HasMaxLength(100);
+        builder.Property(e => e.Subject).HasMaxLength(255);
+        builder.Property(e => e.ErrorMessage).HasMaxLength(1000);
+        builder.Property(e => e.AttemptedDate).HasDefaultValueSql("SYSUTCDATETIME()");
+        builder.HasIndex(e => new { e.NotificationMessageId, e.AttemptedDate });
+        builder.HasOne(e => e.NotificationMessage).WithMany(m => m.DeliveryAttempts).HasForeignKey(e => e.NotificationMessageId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

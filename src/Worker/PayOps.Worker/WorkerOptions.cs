@@ -10,4 +10,5 @@ public sealed class WorkerOptions
     public int OutgoingDispatchIntervalSeconds { get; set; } = 60;
     public int IncomingPollIntervalSeconds { get; set; } = 60;
     public int OutgoingWatcherIntervalSeconds { get; set; } = 300;
+    public int NotificationDispatchIntervalSeconds { get; set; } = 30;
 }
