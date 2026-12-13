@@ -18,8 +18,8 @@ public class SchemaTests(SqlServerFixture fixture)
 
         string[] expected =
         [
-            "AccountType", "AppUser", "ApprovalStatus", "Bank", "BankClientProfile", "BatchContact", "BatchStatus", "BatchUpload", "BillingRate",
-            "ClientApiKey", "ClientBankAccount", "JobLease", "NotificationMessage", "PaymentBatch", "PaymentRecord", "PaymentRecordStatusHistory", "PaymentRejection", "PaymentSummary", "PaymentSummaryComment",
+            "AccountType", "AppUser", "ApprovalStatus", "Bank", "BankClientProfile", "BankFile", "BatchContact", "BatchStatus", "BatchUpload", "BillingRate",
+            "ClientApiKey", "ClientBankAccount", "ClientContact", "JobLease", "NotificationDeliveryAttempt", "NotificationMessage", "PaymentBatch", "PaymentRecord", "PaymentRecordStatusHistory", "PaymentRejection", "PaymentSummary", "PaymentSummaryComment",
             "PaymentSummaryHistory", "PrimaryClient", "PublicHoliday", "ReconStatus", "Role", "SecondaryClient", "ServiceType",
             "TransactionStatus", "UserRole"
         ];

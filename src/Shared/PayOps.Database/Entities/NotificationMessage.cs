@@ -23,7 +23,9 @@ public class NotificationMessage
     public string? LastError { get; set; }
     public DateTime CreatedDate { get; set; }
     public DateTime? SentDate { get; set; }
+    public byte[] RowVersion { get; set; } = [];
 
     public SecondaryClient? SecondaryClient { get; set; }
     public PaymentSummary? PaymentSummary { get; set; }
+    public ICollection<NotificationDeliveryAttempt> DeliveryAttempts { get; set; } = new List<NotificationDeliveryAttempt>();
 }
