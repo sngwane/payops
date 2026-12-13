@@ -22,6 +22,7 @@ public class PayOpsDbContext(DbContextOptions<PayOpsDbContext> options) : DbCont
     public DbSet<ClientBankAccount> ClientBankAccounts => Set<ClientBankAccount>();
     public DbSet<Bank> Banks => Set<Bank>();
     public DbSet<BankClientProfile> BankClientProfiles => Set<BankClientProfile>();
+    public DbSet<BankFile> BankFiles => Set<BankFile>();
     public DbSet<PaymentBatch> PaymentBatches => Set<PaymentBatch>();
     public DbSet<PaymentSummary> PaymentSummaries => Set<PaymentSummary>();
     public DbSet<PaymentSummaryComment> PaymentSummaryComments => Set<PaymentSummaryComment>();

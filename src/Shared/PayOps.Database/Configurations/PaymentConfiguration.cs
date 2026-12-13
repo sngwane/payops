@@ -16,16 +16,20 @@ public class PaymentBatchConfiguration : IEntityTypeConfiguration<PaymentBatch>
         builder.Property(e => e.Name).HasMaxLength(255);
         builder.Property(e => e.FileName).HasMaxLength(255);
         builder.Property(e => e.Comment).HasMaxLength(500);
+        builder.Property(e => e.RejectedReason).HasMaxLength(500);
         builder.Property(e => e.BatchStatusId).HasDefaultValue((byte)BatchStatusCode.Created);
         builder.Property(e => e.ApprovalStatusId).HasDefaultValue((byte)ApprovalStatusCode.Pending).HasSentinel((byte)0);
         builder.Property(e => e.CreatedDate).HasDefaultValueSql("SYSUTCDATETIME()");
+        builder.Property(e => e.RowVersion).IsRowVersion();
         builder.HasIndex(e => e.Reference).IsUnique();
         builder.HasIndex(e => e.RunDate);
+        builder.HasIndex(e => new { e.ApprovalStatusId, e.BatchStatusId });
         builder.HasOne(e => e.Bank).WithMany().HasForeignKey(e => e.BankId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.BatchStatus).WithMany().HasForeignKey(e => e.BatchStatusId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.ApprovalStatus).WithMany().HasForeignKey(e => e.ApprovalStatusId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.CreatedByUser).WithMany().HasForeignKey(e => e.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.ApprovedByUser).WithMany().HasForeignKey(e => e.ApprovedByUserId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(e => e.RejectedByUser).WithMany().HasForeignKey(e => e.RejectedByUserId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -125,7 +129,7 @@ public class PaymentRejectionConfiguration : IEntityTypeConfiguration<PaymentRej
         builder.HasIndex(e => e.TransactionStatusId);
         builder.HasIndex(e => e.BankFileReference);
         builder.HasOne(e => e.PaymentRecord).WithOne(r => r.PaymentRejection).HasForeignKey<PaymentRejection>(e => e.PaymentRecordId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(e => e.PaymentBatch).WithMany().HasForeignKey(e => e.PaymentBatchId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(e => e.PaymentBatch).WithMany(b => b.PaymentRejections).HasForeignKey(e => e.PaymentBatchId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.ServiceType).WithMany().HasForeignKey(e => e.ServiceTypeId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.TransactionStatus).WithMany().HasForeignKey(e => e.TransactionStatusId).OnDelete(DeleteBehavior.Restrict);
     }

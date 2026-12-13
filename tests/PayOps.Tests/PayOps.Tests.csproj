@@ -19,6 +19,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Shared\PayOps.Database\PayOps.Database.csproj" />
+    <ProjectReference Include="..\..\src\Services\BankFile\PayOps.BankFile.Data\PayOps.BankFile.Data.csproj" />
+    <ProjectReference Include="..\..\src\Services\BankFile\PayOps.BankFile.Api\PayOps.BankFile.Api.csproj" />
+    <ProjectReference Include="..\..\src\Worker\PayOps.Worker\PayOps.Worker.csproj" />
     <ProjectReference Include="..\..\src\Services\Payments\PayOps.Payments.Data\PayOps.Payments.Data.csproj" />
     <ProjectReference Include="..\..\src\Services\Payments\PayOps.Payments.Api\PayOps.Payments.Api.csproj" />
     <ProjectReference Include="..\..\src\Services\Client\PayOps.Client.Data\PayOps.Client.Data.csproj" />

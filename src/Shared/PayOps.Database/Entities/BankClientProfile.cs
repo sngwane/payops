@@ -10,8 +10,12 @@ public class BankClientProfile
     public string ClientIdentifier { get; set; } = string.Empty;
     public long RunningSequence { get; set; }
     public int DailySequence { get; set; }
+    public string? NominatedAccountNumber { get; set; }
+    public string? ChargesAccountNumber { get; set; }
+    public string EnvironmentPrefix { get; set; } = "T";
     public DateTime? LastUpdatedDate { get; set; }
     public bool IsActive { get; set; } = true;
+    public byte[] RowVersion { get; set; } = [];
 
     public Bank Bank { get; set; } = null!;
 }

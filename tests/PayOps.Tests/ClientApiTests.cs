@@ -161,12 +161,14 @@ internal sealed class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOption
 {
     public const string SchemeName = "Test";
     public const string RolesHeader = "X-Test-Roles";
+    public const string UserHeader = "X-Test-User";
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         if (!Request.Headers.TryGetValue(RolesHeader, out var roles))
             return Task.FromResult(AuthenticateResult.NoResult());
-        var claims = roles.ToString().Split(',').Select(r => new Claim(ClaimTypes.Role, r)).Append(new Claim(ClaimTypes.Name, "test"));
+        var userName = Request.Headers.TryGetValue(UserHeader, out var user) && !string.IsNullOrWhiteSpace(user) ? user.ToString() : "test";
+        var claims = roles.ToString().Split(',').Select(r => new Claim(ClaimTypes.Role, r)).Append(new Claim(ClaimTypes.Name, userName));
         var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, SchemeName));
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(principal, SchemeName)));
     }
